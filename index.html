@@ -214,131 +214,149 @@
             Saturday: 6
         };
 
-        const DATES_7 = [
-            { iso: '2026-12-18', dayShort: 'Fri', dayNum: '18', full: 'Fri 18 Dec', dayIndex: 5 },
-            { iso: '2026-12-19', dayShort: 'Sat', dayNum: '19', full: 'Sat 19 Dec', dayIndex: 6 },
-            { iso: '2026-12-20', dayShort: 'Sun', dayNum: '20', full: 'Sun 20 Dec', dayIndex: 0 },
-            { iso: '2026-12-21', dayShort: 'Mon', dayNum: '21', full: 'Mon 21 Dec', dayIndex: 1 },
-            { iso: '2026-12-22', dayShort: 'Tue', dayNum: '22', full: 'Tue 22 Dec', dayIndex: 2 },
-            { iso: '2026-12-23', dayShort: 'Wed', dayNum: '23', full: 'Wed 23 Dec', dayIndex: 3 },
-            { iso: '2026-12-24', dayShort: 'Thu', dayNum: '24', full: 'Thu 24 Dec', dayIndex: 4 },
-        ];
+        const SHORT_DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+        const SHORT_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+        function getDynamicDates7() {
+            const list = [];
+            const now = new Date();
+            for (let i = 0; i < 7; i++) {
+                const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i);
+                const yyyy = d.getFullYear();
+                const mm = String(d.getMonth() + 1).padStart(2, '0');
+                const dd = String(d.getDate()).padStart(2, '0');
+                const dayShort = SHORT_DAYS[d.getDay()];
+                const monthShort = SHORT_MONTHS[d.getMonth()];
+                list.push({
+                    iso: `${yyyy}-${mm}-${dd}`,
+                    dayShort: dayShort,
+                    dayNum: dd,
+                    full: `${dayShort} ${dd} ${monthShort}`,
+                    dayIndex: d.getDay()
+                });
+            }
+            return list;
+        }
+
+        const DATES_7 = getDynamicDates7();
+
+        function getFormattedToday() {
+            return new Date().toLocaleDateString('en-GB', {
+                weekday: 'long',
+                day: 'numeric',
+                month: 'long',
+                year: 'numeric'
+            });
+        }
 
         function getDefaultState() {
             return {
                 view: 'public',
-                adminPage: 'dashboard',
-                authTab: 'login',
-                patientTab: 'appointments',
                 lang: 'en',
                 dark: false,
                 currentUser: null,
+                authTab: 'login',
                 adminAuthError: '',
+                patientTab: 'appointments',
+                adminPage: 'dashboard',
                 adminFilterChamber: 'All',
                 adminFilterStatus: 'All',
                 userSearch: '',
                 userFilterRole: 'All',
                 userFilterStatus: 'All',
-                // Persisted users list for Admin Login verification & User Management
+                cmsSelectedSectionId: 'hero',
+                cmsServiceTab: 'available',
+                cmsSelectedServiceId: 's1',
+                cmsSelectedSpecialistId: 'sp1',
+                cmsSelectedChamberId: 'c1',
+                showAllSpecialist: false,
+                activeSpecialistModalId: '',
                 users: [
                     { id: 'u1', name: 'Dr. Md. Alauddin Shikder', username: 'admin', password: 'admin123', role: 'Admin', status: 'Active' },
-                    { id: 'u2', name: 'Clinic Assistant', username: 'staff', password: 'staff123', role: 'Staff', status: 'Active' },
-                    { id: 'u3', name: 'Aisha Rahman', username: 'aisha@example.com', password: 'password123', role: 'Patient', status: 'Active' },
-                    { id: 'u4', name: 'Karim Hossain', username: 'karim@example.com', password: 'password123', role: 'Patient', status: 'Active' },
-                    { id: 'u5', name: 'Nusrat Jahan', username: 'nusrat@example.com', password: 'password123', role: 'Patient', status: 'Inactive' }
+                    { id: 'u2', name: 'Clinic Staff', username: 'staff', password: 'staff123', role: 'Staff', status: 'Active' },
+                    { id: 'u3', name: 'Aisha Rahman', username: 'aisha@example.com', password: 'patient123', role: 'Patient', status: 'Active' },
                 ],
-                // Selected booking widget state
                 booking: {
                     chamberId: 'c1',
-                    dateIso: '2026-12-19',
+                    dateIso: DATES_7[0].iso,
                     time: '4:00 PM',
                     serviceId: 's1',
                     serviceType: 'available',
-                    serviceName: '',
+                    serviceName: 'General consultation',
                     fullName: '',
                     phone: '',
                     gender: 'Male'
                 },
-                activeSpecialistModalId: '',
-                // Selected CMS edit items
-                cmsSelectedSectionId: 'hero',
-                cmsSelectedServiceId: 's1',
-                cmsSelectedSpecialistId: 'sp1',
-                cmsServiceTab: 'available',
-                showAllSpecialist: false,
-                cmsSelectedExpId: 'e1',
-                cmsSelectedChamberId: 'c1',
-                // CMS-managed content
                 cms: {
+                    hero: {
+                        badgeEn: 'Physical Medicine & Rehabilitation · Accepting patients',
+                        badgeBn: 'ফিজিক্যাল মেডিসিন ও রিহ্যাবিলিটেশন · রোগী দেখছেন'
+                    },
                     sections: [
                         {
                             id: 'hero',
-                            label: 'Hero and booking',
+                            label: 'Hero & Booking',
                             visible: true,
-                            headingEn: 'Dr. Md. Alauddin Shikder',
-                            headingBn: 'ডাঃ মোঃ আলাউদ্দিন শিকদার',
-                            textEn: 'MBBS, BCS, MD · Assistant Professor, Department of Physical Medicine & Rehabilitation, Khulna Medical College Hospital, Khulna. Book your chamber serial in under a minute.',
-                            textBn: 'এমবিবিএস, বিসিএস, এমডি · সহকারী অধ্যাপক, ফিজিক্যাল মেডিসিন ও রিহ্যাবিলিটেশন বিভাগ, খুলনা মেডিকেল কলেজ হাসপাতাল, খুলনা। এক মিনিটেরও কমে সিরিয়াল নিন।'
+                            headingEn: 'Care that fits your schedule.',
+                            headingBn: 'আপনার সময়ের সাথে মানানসই চিকিৎসা।',
+                            textEn: 'Book a visit with Dr. Md. Alauddin Shikder (MBBS, BCS, MD) in under a minute. Specialized care for arthritis, spine, nerve pain, paralysis, and rehabilitation.',
+                            textBn: 'এক মিনিটেরও কমে ডাঃ মোঃ আলাউদ্দিন শিকদার (এমবিবিএস, বিসিএস, এমডি)-এর সাথে অ্যাপয়েন্টমেন্ট নিন।'
                         },
                         {
                             id: 'why',
-                            label: 'Why choose the doctor',
+                            label: 'Why Choose Us',
                             visible: true,
-                            headingEn: 'Why patients choose Dr. Md. Alauddin Shikder',
-                            headingBn: 'কেন রোগীরা ডাঃ মোঃ আলাউদ্দিন শিকদারকে বেছে নেন',
-                            textEn: 'Specialized diagnosis and evidence-based rehabilitation care for arthritis, spine, nerve, joint pain, and paralysis.',
-                            textBn: 'বাত-ব্যথা, ঘাড় ও কোমর ব্যথা, হাঁটু ও জয়েন্টের ব্যথা, মেরুদণ্ডের রোগ এবং প্যারালাইসিসের জন্য বিশেষজ্ঞ রোগ নির্ণয় ও রিহ্যাবিলিটেশন সেবা।'
+                            headingEn: 'Why patients choose Dr. Alauddin Shikder',
+                            headingBn: 'কেন রোগীরা ডাঃ আলাউদ্দিন শিকদারকে বেছে নেন',
+                            textEn: 'Clear answers, unhurried visits, and evidence-based rehabilitation care that continues after you leave.',
+                            textBn: 'স্পষ্ট ব্যাখ্যা, তাড়াহুড়োহীন পরামর্শ এবং আধুনিক রিহ্যাবিলিটেশন সেবা।'
                         },
                         {
                             id: 'experience',
-                            label: 'Experience and diagnostic history',
+                            label: 'Experience & Training',
                             visible: true,
-                            headingEn: 'Experience & Specialist Care',
-                            headingBn: 'অভিজ্ঞতা ও বিশেষজ্ঞ সেবা',
-                            textEn: 'Assistant Professor of Physical Medicine & Rehabilitation at Khulna Medical College Hospital, Khulna.',
+                            headingEn: 'Experience and diagnostic history',
+                            headingBn: 'অভিজ্ঞতা ও রোগ নির্ণয়ের ইতিহাস',
+                            textEn: 'Assistant Professor, Dept. of Physical Medicine & Rehabilitation, Khulna Medical College Hospital, Khulna.',
                             textBn: 'সহকারী অধ্যাপক, ফিজিক্যাল মেডিসিন ও রিহ্যাবিলিটেশন বিভাগ, খুলনা মেডিকেল কলেজ হাসপাতাল, খুলনা।'
                         },
                         {
                             id: 'services',
-                            label: 'Services',
+                            label: 'Available Services',
                             visible: true,
                             headingEn: 'Available services',
                             headingBn: 'উপলব্ধ সেবাসমূহ',
                             textEn: 'Transparent fees and clear consultation durations across all chambers.',
-                            textBn: 'সবগুলো চেম্বারে স্বচ্ছ ফি এবং নির্ধারিত পরামর্শের সময়সূচি।'
+                            textBn: 'সবগুলো চেম্বারে স্বচ্ছ ফি এবং নির্ধারিত পরামর্শের সময়।'
                         },
                         {
                             id: 'location',
-                            label: 'Chambers and location',
+                            label: 'Chambers & Location',
                             visible: true,
-                            headingEn: 'Chambers in Khulna',
-                            headingBn: 'খুলনার চেম্বারসমূহ',
-                            textEn: 'Visiting hours: Saturday to Thursday, 4:00 PM – 8:00 PM · Email: dr.md.alauddinshikder@gmail.com',
-                            textBn: 'রোগী দেখার সময়: শনি থেকে বৃহস্পতিবার বিকাল ৪:০০ থেকে রাত ৮:০০ টা পর্যন্ত · ইমেইল: dr.md.alauddinshikder@gmail.com'
+                            headingEn: 'Find the clinic',
+                            headingBn: 'চেম্বারের অবস্থান',
+                            textEn: 'Conveniently located chambers in Khulna with easy access for patients.',
+                            textBn: 'খুলনার সুবিধাজনক অবস্থানে আমাদের চেম্বারসমূহ।'
                         },
                         {
                             id: 'closing',
-                            label: 'Closing message',
+                            label: 'Closing Message',
                             visible: true,
                             headingEn: 'Your health deserves unhurried care.',
-                            headingBn: 'আপনার স্বাস্থ্য তাড়াহুড়োহীন যত্নের দাবিদার।',
-                            textEn: 'Book your serial today at Popular Diagnostic Centre or Top Choice Diagnostic Centre, Khulna.',
-                            textBn: 'পপুলার ডায়াগনস্টিক সেন্টার অথবা টপ চয়েস ডায়াগনস্টিক সেন্টার, খুলনায় আজই আপনার সিরিয়াল বুক করুন।'
+                            headingBn: 'আপনার সুস্থতা যত্নশীল চিকিৎসার দাবিদার।',
+                            textEn: 'Take the first step today. Choose a time that suits you and we will take care of the rest.',
+                            textBn: 'আজই প্রথম পদক্ষেপ নিন। আপনার সুবিধামতো একটি সময় বেছে নিন।'
                         },
                         {
                             id: 'footer',
                             label: 'Footer',
                             visible: true,
-                            headingEn: '© 2026 Dr. Md. Alauddin Shikder. All rights reserved.',
-                            headingBn: '© ২০২৬ ডাঃ মোঃ আলাউদ্দিন শিকদার। সর্বস্বত্ব সংরক্ষিত।',
-                            textEn: 'Email: dr.md.alauddinshikder@gmail.com · Serial: 01983-667575',
-                            textBn: 'ইমেইল: dr.md.alauddinshikder@gmail.com · সিরিয়াল: ০১৯৮৩-৬৬৭৫৭৫'
+                            headingEn: '© 2026 Dr. Md. Alauddin Shikder Clinic. All rights reserved.',
+                            headingBn: '© ২০২৬ ডাঃ মোঃ আলাউদ্দিন শিকদার ক্লিনিক। সর্বস্বত্ব সংরক্ষিত।',
+                            textEn: '',
+                            textBn: ''
                         }
                     ],
-                    hero: {
-                        badgeEn: 'Physical Medicine & Rehabilitation · Khulna',
-                        badgeBn: 'ফিজিক্যাল মেডিসিন ও রিহ্যাবিলিটেশন · খুলনা',
-                    },
                     chambers: [
                         {
                             id: 'c1',
@@ -772,7 +790,7 @@
             const visibleTimeline = experience.timeline.filter(e => e.visible);
 
             const selectedChamber = getChamberById(state.booking.chamberId) || visibleChambers[0];
-            const selectedDateObj = DATES_7.find(d => d.iso === state.booking.dateIso) || DATES_7[1];
+            const selectedDateObj = DATES_7.find(d => d.iso === state.booking.dateIso) || DATES_7[0];
             const dynamicSlots = generateSlotsForChamberAndDate(selectedChamber, selectedDateObj);
             const slotsToShow = dynamicSlots.length > 0 ? dynamicSlots : [];
 
@@ -881,7 +899,46 @@
                                         </div>
                                     </div>
 
-                    <!-- Patient Name, Phone & Gender Form -->
+                                    <!-- 7-Day Date Picker -->
+                                    <div class="mb-4">
+                                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-2">${t('Choose a date', 'তারিখ বেছে নিন')}</label>
+                                        <div class="grid grid-cols-7 gap-1.5">
+                                            ${DATES_7.map(d => {
+                                                const isSelected = d.iso === state.booking.dateIso;
+                                                const daySlots = generateSlotsForChamberAndDate(selectedChamber, d);
+                                                const isClosed = daySlots.length === 0;
+                                                return `
+                                                    <button type="button" onclick="selectBookingDate('${d.iso}')" ${isClosed ? 'disabled' : ''} class="flex flex-col items-center justify-center py-2 px-1 rounded-xl border text-center transition-all ${isSelected ? 'bg-teal-700 border-teal-700 text-white shadow-sm' : isClosed ? 'bg-slate-50 dark:bg-slate-800/40 border-slate-100 dark:border-slate-800 text-slate-300 dark:text-slate-600 cursor-not-allowed' : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-teal-400'}">
+                                                        <span class="text-[10px] font-medium uppercase ${isSelected ? 'text-teal-100' : ''}">${d.dayShort}</span>
+                                                        <span class="text-sm font-bold leading-tight mt-0.5">${d.dayNum}</span>
+                                                    </button>
+                                                `;
+                                            }).join('')}
+                                        </div>
+                                    </div>
+
+                                    <!-- Time Slots -->
+                                    <div class="mb-4">
+                                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-2">${t('Choose a time', 'সময় বেছে নিন')}</label>
+                                        ${slotsToShow.length > 0 ? `
+                                            <div class="grid grid-cols-3 sm:grid-cols-4 gap-2">
+                                                ${slotsToShow.map(slot => {
+                                                    const active = slot === state.booking.time;
+                                                    return `
+                                                        <button type="button" onclick="selectBookingTime('${slot}')" class="py-2 px-2 rounded-xl border text-xs font-semibold transition-all ${active ? 'bg-teal-700 border-teal-700 text-white shadow-sm' : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-teal-400'}">
+                                                            ${slot}
+                                                        </button>
+                                                    `;
+                                                }).join('')}
+                                            </div>
+                                        ` : `
+                                            <div class="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-xs font-medium text-amber-800 dark:text-amber-300">
+                                                ${t('Chamber is closed on this day. Please pick another date.', 'এই দিনে চেম্বার বন্ধ থাকে। অনুগ্রহ করে অন্য তারিখ বেছে নিন।')}
+                                            </div>
+                                        `}
+                                    </div>
+
+                                    <!-- Patient Name, Phone & Gender Form -->
                                     <form onsubmit="handlePublicBookingSubmit(event)" class="space-y-3 pt-3 border-t border-slate-100 dark:border-slate-800">
                                         ${(() => {
                                             if (state.booking.serviceType === 'specialist' && state.booking.serviceId) {
@@ -1078,16 +1135,22 @@
                             ${secLocation.textEn || secLocation.textBn ? `<p class="text-slate-600 dark:text-slate-400 mb-8 max-w-2xl">${t(secLocation.textEn, secLocation.textBn)}</p>` : `<div class="mb-8"></div>`}
                             <div class="grid lg:grid-cols-12 gap-8">
                                 <div class="lg:col-span-6 space-y-4">
-                                    ${locChambers.map(c => `
-                                        <div class="p-5 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
-                                            <h3 class="font-bold text-slate-900 dark:text-white">${t(c.nameEn, c.nameBn)}</h3>
-                                            <div class="text-sm text-slate-600 dark:text-slate-400 mt-2 space-y-1">
-                                                <p><strong>${t('Address:', 'ঠিকানা:')}</strong> ${t(c.addressEn, c.addressBn)}</p>
-                                                <p><strong>${t('Hours:', 'সময়:')}</strong> ${c.hoursLabel}</p>
-                                                <p><strong>${t('Phone:', 'ফোন:')}</strong> ${c.phone}</p>
-                                            </div>
-                                        </div>
-                                    `).join('')}
+                                    ${locChambers.map(c => {
+                                        const isActive = c.id === (state.booking.chamberId || (locChambers[0] && locChambers[0].id));
+                                        return `
+                                            <button type="button" onclick="selectBookingChamber('${c.id}')" class="w-full text-left p-5 rounded-2xl border transition-all ${isActive ? 'bg-teal-50/70 dark:bg-teal-950/40 border-teal-700 dark:border-teal-500 shadow-sm' : 'bg-slate-50 dark:bg-slate-900 border-slate-200 dark:border-slate-800 hover:border-teal-300 dark:hover:border-teal-700'}">
+                                                <div class="flex items-start justify-between gap-3">
+                                                    <h3 class="font-bold text-slate-900 dark:text-white">${t(c.nameEn, c.nameBn)}</h3>
+                                                    ${isActive ? `<span class="shrink-0 inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-teal-700 text-white">${t('Selected', 'নির্বাচিত')}</span>` : ''}
+                                                </div>
+                                                <div class="text-sm text-slate-600 dark:text-slate-400 mt-2 space-y-1">
+                                                    <p><strong>${t('Address:', 'ঠিকানা:')}</strong> ${t(c.addressEn, c.addressBn)}</p>
+                                                    <p><strong>${t('Hours:', 'সময়:')}</strong> ${c.hoursLabel}</p>
+                                                    <p><strong>${t('Phone:', 'ফোন:')}</strong> ${c.phone}</p>
+                                                </div>
+                                            </button>
+                                        `;
+                                    }).join('')}
                                 </div>
                                 <div class="lg:col-span-6">
                                     ${(() => {
@@ -1107,10 +1170,6 @@
                                             </div>
                                         `;
                                     })()}
-                                </div>
-                                        <div class="font-bold text-slate-900 dark:text-white">${t('Interactive Clinic Map', 'ইন্টারেক্টিভ ক্লিনিক ম্যাপ')}</div>
-                                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-xs">${t('Conveniently located in Khulna with easy access for patients.', 'রোগীদের সহজ যাতায়াত সুবিধাসহ খুলনার কেন্দ্রে অবস্থিত।')}</p>
-                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -1143,12 +1202,11 @@
                             </div>
                             <div class="flex items-center justify-center sm:justify-end gap-6 font-medium">
                                 <button onclick="openPatientDemo()" class="hover:text-teal-700 dark:hover:text-teal-400">${t('Patient account', 'রোগীর অ্যাকাউন্ট')}</button>
-                                <button onclick="openAdminDemo()" class="hover:text-teal-700 dark:hover:text-teal-400">${t('Admin login', 'অ্যাডমিন লগইন')}</button>
                             </div>
                         </div>
                         <div class="text-center text-xs pt-2 border-t border-slate-100 dark:border-slate-800/70">
                             ${t('Developed by', 'ডেভেলপ করেছে')}
-                            <a href="https://megamind-ai.earth" target="_blank" rel="noopener noreferrer" class="font-bold text-teal-700 dark:text-teal-400 hover:underline ml-1">MegaMind AI Limited</a>
+                            <a href="https://megamindai.ltd" target="_blank" rel="noopener noreferrer" class="font-bold text-teal-700 dark:text-teal-400 hover:underline ml-1">MegaMind AI Limited</a>
                         </div>
                     </div>
                 </footer>
@@ -1485,7 +1543,7 @@
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                         <div>
                             <h1 class="text-2xl font-extrabold text-slate-900 dark:text-white">${t('Today', 'আজ')}</h1>
-                            <p class="text-sm text-slate-500">Thursday, 17 December 2026</p>
+                            <p class="text-sm text-slate-500">${getFormattedToday()}</p>
                         </div>
                         <button onclick="openAdminAddModal()" class="px-4 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-sm font-semibold w-fit">+ ${t('Add appointment', 'অ্যাপয়েন্টমেন্ট যোগ করুন')}</button>
                     </div>
@@ -2157,6 +2215,51 @@
                                         <label class="block text-xs font-semibold text-slate-500 mb-1">Patients per slot</label>
                                         <input type="number" min="1" value="${selected.patientsPerSlot}" onchange="updateChamberField('${selected.id}','patientsPerSlot',parseInt(this.value,10)||1)" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm">
                                     </div>
+                                    <div class="sm:col-span-2">
+                                        <label class="block text-xs font-semibold text-slate-500 mb-1">Hours label (shown on website)</label>
+                                        <input type="text" value="${selected.hoursLabel || ''}" onchange="updateChamberField('${selected.id}','hoursLabel',this.value)" placeholder="e.g., Sat-Thu 4:00 PM - 8:00 PM" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm">
+                                    </div>
+                                </div>
+
+                                <div class="pt-4 border-t border-slate-200 dark:border-slate-800">
+                                    <div class="mb-3">
+                                        <h4 class="font-bold text-sm text-slate-900 dark:text-white">Weekly hours</h4>
+                                        <p class="text-xs text-slate-500">These hours generate the open dates and time slots patients see in the booking form.</p>
+                                    </div>
+                                    <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-700">
+                                        <table class="w-full text-sm text-left">
+                                            <thead class="bg-slate-50 dark:bg-slate-800/60 text-xs uppercase text-slate-500">
+                                                <tr>
+                                                    <th class="px-4 py-2.5">Day</th>
+                                                    <th class="px-4 py-2.5">Open</th>
+                                                    <th class="px-4 py-2.5">Start</th>
+                                                    <th class="px-4 py-2.5">End</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+                                                ${DAYS_OF_WEEK.map(day => {
+                                                    const rule = (selected.weeklyHours && selected.weeklyHours[day]) ? selected.weeklyHours[day] : { open: false, start: '16:00', end: '20:00' };
+                                                    return `
+                                                        <tr>
+                                                            <td class="px-4 py-2.5 font-semibold text-slate-800 dark:text-slate-200">${day}</td>
+                                                            <td class="px-4 py-2.5">
+                                                                <label class="inline-flex items-center gap-2 cursor-pointer">
+                                                                    <input type="checkbox" ${rule.open ? 'checked' : ''} onchange="updateChamberDay('${selected.id}','${day}','open',this.checked)" class="w-4 h-4 rounded text-teal-700 focus:ring-teal-600">
+                                                                    <span class="text-xs font-medium ${rule.open ? 'text-emerald-700 dark:text-emerald-400' : 'text-slate-400'}">${rule.open ? 'Open' : 'Closed'}</span>
+                                                                </label>
+                                                            </td>
+                                                            <td class="px-4 py-2.5">
+                                                                <input type="time" value="${rule.start}" ${!rule.open ? 'disabled' : ''} onchange="updateChamberDay('${selected.id}','${day}','start',this.value)" class="px-2.5 py-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs disabled:opacity-40">
+                                                            </td>
+                                                            <td class="px-4 py-2.5">
+                                                                <input type="time" value="${rule.end}" ${!rule.open ? 'disabled' : ''} onchange="updateChamberDay('${selected.id}','${day}','end',this.value)" class="px-2.5 py-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs disabled:opacity-40">
+                                                            </td>
+                                                        </tr>
+                                                    `;
+                                                }).join('')}
+                                            </tbody>
+                                        </table>
+                                    </div>
                                 </div>
                             </div>
                         ` : ''}
@@ -2274,35 +2377,6 @@
             saveState();
             render();
             showToast(`Booking confirmed for ${fullName} (${gender}) — ${serviceName} on ${dateObj.full} at ${newAppt.time}!`);
-        }
-
-        function handlePublicBookingSubmit(e) {
-            e.preventDefault();
-            const fullName = document.getElementById('book-name').value.trim();
-            const phone = document.getElementById('book-phone').value.trim();
-            if (!fullName || !phone || !state.booking.time) {
-                showToast('Please select a valid slot and fill your name & phone.', true);
-                return;
-            }
-            const dateObj = DATES_7.find(d => d.iso === state.booking.dateIso) || DATES_7[0];
-            const serviceObj = state.cms.services.find(s => s.id === state.booking.serviceId) || state.cms.services[0];
-            const newAppt = {
-                id: 'a_' + Date.now(),
-                dateIso: dateObj.iso,
-                dateLabel: dateObj.full,
-                time: state.booking.time,
-                patient: fullName,
-                phone: phone,
-                chamberId: state.booking.chamberId,
-                service: serviceObj.nameEn,
-                status: 'Confirmed'
-            };
-            state.appointments.unshift(newAppt);
-            state.booking.fullName = '';
-            state.booking.phone = '';
-            saveState();
-            render();
-            showToast(`Booking confirmed for ${fullName} on ${dateObj.full} at ${newAppt.time}!`);
         }
 
         function handleAuthSubmit(e) {
@@ -2678,6 +2752,21 @@
             }
         }
 
+        // ==================== HASH ROUTING (#admin) ====================
+        function handleHashRoute() {
+            if (window.location.hash === '#admin') {
+                if (state.currentUser && (state.currentUser.role === 'Admin' || state.currentUser.role === 'Staff')) {
+                    state.view = 'admin';
+                } else {
+                    state.view = 'admin-auth';
+                }
+            }
+        }
+        window.addEventListener('hashchange', () => {
+            handleHashRoute();
+            render();
+        });
+
         // ==================== MAIN RENDER ====================
         function render() {
             applyDarkClass();
@@ -2693,7 +2782,10 @@
             }
         }
 
-        window.addEventListener('DOMContentLoaded', render);
+        window.addEventListener('DOMContentLoaded', () => {
+            handleHashRoute();
+            render();
+        });
     </script>
 </body>
 </html>
