@@ -256,6 +256,7 @@
                 dark: false,
                 currentUser: null,
                 authTab: 'login',
+                authError: '',
                 adminAuthError: '',
                 patientTab: 'appointments',
                 adminPage: 'dashboard',
@@ -1350,17 +1351,22 @@
                                 ${!isLogin ? `
                                     <div>
                                         <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">${t('Full name', 'পূর্ণ নাম')}</label>
-                                        <input type="text" placeholder="Aisha Rahman" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:ring-2 focus:ring-teal-600 focus:outline-none">
+                                        <input type="text" id="auth-name" required placeholder="${t('e.g., Karim Hossain', 'যেমন: করিম হোসেন')}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:ring-2 focus:ring-teal-600 focus:outline-none">
                                     </div>
                                 ` : ''}
                                 <div>
                                     <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">${t('Phone or email', 'ফোন বা ইমেইল')}</label>
-                                    <input type="text" value="aisha@example.com" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:ring-2 focus:ring-teal-600 focus:outline-none">
+                                    <input type="text" id="auth-username" required placeholder="name@example.com or 017XXXXXXXX" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:ring-2 focus:ring-teal-600 focus:outline-none">
                                 </div>
                                 <div>
                                     <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">${t('Password', 'পাসওয়ার্ড')}</label>
-                                    <input type="password" value="••••••••" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:ring-2 focus:ring-teal-600 focus:outline-none">
+                                    <input type="password" id="auth-password" required placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:ring-2 focus:ring-teal-600 focus:outline-none">
                                 </div>
+                                ${state.authError ? `
+                                    <div class="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 text-xs font-semibold text-rose-700 dark:text-rose-300">
+                                        ${state.authError}
+                                    </div>
+                                ` : ''}
                                 ${isLogin ? `<div class="text-left"><a href="#" onclick="showToast('Password reset link sent'); return false;" class="text-xs font-semibold text-teal-700 dark:text-teal-400 underline underline-offset-2">${t('Forgot password?', 'পাসওয়ার্ড ভুলে গেছেন?')}</a></div>` : ''}
                                 <button type="submit" class="w-full py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-semibold text-sm shadow-sm transition-colors">
                                     ${isLogin ? t('Log in', 'লগ ইন') : t('Sign up', 'সাইন আপ')}
@@ -1379,8 +1385,20 @@
 
         // ==================== VIEW 3: PATIENT ACCOUNT PORTAL ====================
         function renderPatientView() {
-            const nextAppt = state.appointments.find(a => a.patient.toLowerCase().includes('aisha') && a.status !== 'Cancelled') || state.appointments.find(a => a.status === 'Confirmed');
-            const patientNewBookings = state.appointments.filter(a => a.patient.toLowerCase().includes('aisha'));
+            const u = state.currentUser || { name: 'Patient', username: '', role: 'Patient' };
+            const uName = (u.name || '').toLowerCase();
+            const uUser = (u.username || '').toLowerCase();
+
+            const myAppointments = state.appointments.filter(a => {
+                if (u.id && a.userId && a.userId === u.id) return true;
+                if (uUser && a.username && a.username.toLowerCase() === uUser) return true;
+                if (uName && a.patient && a.patient.toLowerCase() === uName) return true;
+                if (uUser && a.phone && a.phone.toLowerCase() === uUser) return true;
+                return false;
+            });
+
+            const nextAppt = myAppointments.find(a => a.status !== 'Cancelled');
+            const firstName = (u.name || 'Patient').split(' ')[0];
 
             return `
                 <div class="min-h-screen flex flex-col bg-slate-50 dark:bg-slate-950">
@@ -1397,17 +1415,17 @@
                                 </nav>
                             </div>
                             <div class="flex items-center gap-2">
-                                <span class="hidden md:inline text-xs font-semibold text-slate-600 dark:text-slate-300 mr-1">Aisha Rahman</span>
+                                <span class="hidden md:inline text-xs font-semibold text-slate-600 dark:text-slate-300 mr-1">${u.name}</span>
                                 <button onclick="toggleLang()" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 dark:border-slate-700">${state.lang === 'en' ? 'বাংলা' : 'EN'}</button>
                                 <button onclick="toggleDark()" class="p-2 rounded-lg border border-slate-200 dark:border-slate-700"><i data-lucide="${state.dark ? 'sun' : 'moon'}" class="w-4 h-4"></i></button>
-                                <button onclick="state.currentUser=null; setView('public');" class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800">${t('Log out', 'লগ আউট')}</button>
+                                <button onclick="state.currentUser=null; saveState(); setView('public');" class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800">${t('Log out', 'লগ আউট')}</button>
                             </div>
                         </div>
                     </header>
 
                     <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 space-y-8">
                         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                            <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">${t('Welcome back, Aisha', 'আবার স্বাগতম, আয়েশা')}</h1>
+                            <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">${t(`Welcome back, ${firstName}`, `স্বাগতম, ${firstName}`)}</h1>
                             <button onclick="setView('public')" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-sm font-semibold shadow-sm w-fit">
                                 <i data-lucide="plus" class="w-4 h-4"></i>
                                 ${t('New appointment', 'নতুন অ্যাপয়েন্টমেন্ট')}
@@ -1433,12 +1451,12 @@
                                 </div>
                             ` : `
                                 <div class="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-center">
-                                    <p class="text-slate-600 dark:text-slate-400 text-sm">${t('No upcoming appointments.', 'কোনো আসন্ন অ্যাপয়েন্টমেন্ট নেই।')}</p>
+                                    <p class="text-slate-600 dark:text-slate-400 text-sm">${t('No upcoming appointments yet. Click "New appointment" to book a visit.', 'এখনও কোনো আসন্ন অ্যাপয়েন্টমেন্ট নেই। বুক করতে "নতুন অ্যাপয়েন্টমেন্ট"-এ ক্লিক করুন।')}</p>
                                 </div>
                             `}
 
                             <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden">
-                                <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-800 font-bold text-slate-900 dark:text-white">${t('History', 'ইতিহাস')}</div>
+                                <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-800 font-bold text-slate-900 dark:text-white">${t('My Appointments', 'আমার অ্যাপয়েন্টমেন্টসমূহ')}</div>
                                 <div class="overflow-x-auto">
                                     <table class="w-full text-sm text-left">
                                         <thead class="bg-slate-50 dark:bg-slate-800/60 text-xs uppercase text-slate-500 dark:text-slate-400">
@@ -1450,22 +1468,16 @@
                                             </tr>
                                         </thead>
                                         <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
-                                            ${patientNewBookings.map(a => `
+                                            ${myAppointments.length > 0 ? myAppointments.map(a => `
                                                 <tr>
                                                     <td class="px-6 py-4 font-medium">${a.dateLabel} · ${a.time}</td>
                                                     <td class="px-6 py-4">${a.service}</td>
                                                     <td class="px-6 py-4 text-slate-500">${getChamberName(a.chamberId)}</td>
                                                     <td class="px-6 py-4">${statusBadge(a.status)}</td>
                                                 </tr>
-                                            `).join('')}
-                                            ${state.patientHistory.map(h => `
-                                                <tr>
-                                                    <td class="px-6 py-4 font-medium">${h.date}</td>
-                                                    <td class="px-6 py-4">${h.service}</td>
-                                                    <td class="px-6 py-4 text-slate-500">${getChamberName(h.chamberId)}</td>
-                                                    <td class="px-6 py-4">${statusBadge(h.status)}</td>
-                                                </tr>
-                                            `).join('')}
+                                            `).join('') : `
+                                                <tr><td colspan="4" class="px-6 py-8 text-center text-slate-400 text-sm">${t('No appointments found for your account.', 'আপনার অ্যাকাউন্টে কোনো অ্যাপয়েন্টমেন্ট পাওয়া যায়নি।')}</td></tr>
+                                            `}
                                         </tbody>
                                     </table>
                                 </div>
@@ -1474,9 +1486,9 @@
                             <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 max-w-xl">
                                 <h2 class="text-lg font-bold mb-4">${t('Patient Profile', 'রোগীর প্রোফাইল')}</h2>
                                 <div class="space-y-3 text-sm">
-                                    <div><span class="text-slate-500 block text-xs">Name</span><strong>Aisha Rahman</strong></div>
-                                    <div><span class="text-slate-500 block text-xs">Phone</span><strong>+880 1711-100006</strong></div>
-                                    <div><span class="text-slate-500 block text-xs">Email</span><strong>aisha@example.com</strong></div>
+                                    <div><span class="text-slate-500 block text-xs">${t('Full name', 'পূর্ণ নাম')}</span><strong>${u.name}</strong></div>
+                                    <div><span class="text-slate-500 block text-xs">${t('Email / Phone', 'ইমেইল / ফোন')}</span><strong>${u.username || '-'}</strong></div>
+                                    <div><span class="text-slate-500 block text-xs">${t('Account role', 'অ্যাকাউন্টের ধরন')}</span><strong>${u.role || 'Patient'}</strong></div>
                                 </div>
                             </div>
                         `}
@@ -2427,6 +2439,8 @@
             }
             const newAppt = {
                 id: 'a_' + Date.now(),
+                userId: state.currentUser ? state.currentUser.id : '',
+                username: state.currentUser ? state.currentUser.username : '',
                 dateIso: dateObj.iso,
                 dateLabel: dateObj.full,
                 time: state.booking.time,
@@ -2447,206 +2461,47 @@
 
         function handleAuthSubmit(e) {
             e.preventDefault();
-            state.currentUser = { role: 'patient', name: 'Aisha Rahman' };
-            setView('patient');
-            showToast('Welcome back, Aisha!');
-        }
+            const isLogin = state.authTab === 'login';
+            const username = document.getElementById('auth-username').value.trim();
+            const password = document.getElementById('auth-password').value;
 
-        function openPatientDemo() {
-            state.currentUser = { role: 'patient', name: 'Aisha Rahman' };
-            setView('patient');
-        }
-
-        function openAdminDemo() {
-            state.adminAuthError = '';
-            setView('admin-auth');
-        }
-
-        function fillAdminDemo(username, password) {
-            const u = document.getElementById('admin-login-username');
-            const p = document.getElementById('admin-login-password');
-            if (u) u.value = username;
-            if (p) p.value = password;
-        }
-
-        function handleAdminLoginSubmit(e) {
-            e.preventDefault();
-            const username = document.getElementById('admin-login-username').value.trim();
-            const password = document.getElementById('admin-login-password').value;
-            const user = (state.users || []).find(u => u.username.toLowerCase() === username.toLowerCase());
-
-            if (!user || user.password !== password) {
-                state.adminAuthError = t('Invalid username or password.', 'ভুল ইউজারনেম অথবা পাসওয়ার্ড।');
-                render();
-                return;
-            }
-            if (user.role !== 'Admin' && user.role !== 'Staff') {
-                state.adminAuthError = t('Access denied. Only Admin or Staff accounts can access this panel.', 'অ্যাক্সেস অস্বীকৃত। শুধুমাত্র অ্যাডমিন বা স্টাফ অ্যাকাউন্ট এখানে প্রবেশ করতে পারবে।');
-                render();
-                return;
-            }
-            if (user.status !== 'Active') {
-                state.adminAuthError = t('This account is inactive. Please contact an administrator.', 'এই অ্যাকাউন্টটি নিষ্ক্রিয়। অনুগ্রহ করে অ্যাডমিনের সাথে যোগাযোগ করুন।');
-                render();
-                return;
-            }
-
-            state.adminAuthError = '';
-            state.currentUser = { id: user.id, username: user.username, role: user.role, name: user.name };
-            state.adminPage = 'dashboard';
-            saveState();
-            setView('admin');
-            showToast(`Signed in as ${user.name} (${user.role}).`);
-        }
-
-        function adminLogout() {
-            state.currentUser = null;
-            state.adminAuthError = '';
-            saveState();
-            setView('public');
-            showToast('Logged out of Admin Panel.');
-        }
-
-        function openUserModal(userId = '') {
-            const modal = document.getElementById('admin-user-modal');
-            const err = document.getElementById('user-modal-error');
-            const hint = document.getElementById('user-modal-pass-hint');
-            err.classList.add('hidden');
-            err.textContent = '';
-
-            if (userId) {
-                const u = state.users.find(x => x.id === userId);
-                if (!u) return;
-                document.getElementById('user-modal-title').textContent = 'Edit user';
-                document.getElementById('user-modal-id').value = u.id;
-                document.getElementById('user-modal-name').value = u.name;
-                document.getElementById('user-modal-username').value = u.username;
-                document.getElementById('user-modal-password').value = '';
-                document.getElementById('user-modal-password').required = false;
-                document.getElementById('user-modal-pass-label').textContent = 'Reset password (optional)';
-                hint.classList.remove('hidden');
-                document.getElementById('user-modal-role').value = u.role;
-                document.getElementById('user-modal-status').value = u.status;
-            } else {
-                document.getElementById('user-modal-title').textContent = 'Add user';
-                document.getElementById('user-modal-id').value = '';
-                document.getElementById('user-modal-name').value = '';
-                document.getElementById('user-modal-username').value = '';
-                document.getElementById('user-modal-password').value = '';
-                document.getElementById('user-modal-password').required = true;
-                document.getElementById('user-modal-pass-label').textContent = 'Password';
-                hint.classList.add('hidden');
-                document.getElementById('user-modal-role').value = 'Staff';
-                document.getElementById('user-modal-status').value = 'Active';
-            }
-            modal.classList.remove('hidden');
-        }
-
-        function closeUserModal() {
-            document.getElementById('admin-user-modal').classList.add('hidden');
-        }
-
-        function handleUserModalSubmit(e) {
-            e.preventDefault();
-            const id = document.getElementById('user-modal-id').value;
-            const name = document.getElementById('user-modal-name').value.trim();
-            const username = document.getElementById('user-modal-username').value.trim();
-            const password = document.getElementById('user-modal-password').value;
-            const role = document.getElementById('user-modal-role').value;
-            const status = document.getElementById('user-modal-status').value;
-            const err = document.getElementById('user-modal-error');
-
-            const duplicate = state.users.find(u => u.username.toLowerCase() === username.toLowerCase() && u.id !== id);
-            if (duplicate) {
-                err.textContent = 'A user with this username or email already exists.';
-                err.classList.remove('hidden');
-                return;
-            }
-
-            if (id) {
-                const u = state.users.find(x => x.id === id);
-                if (!u) return;
-                if (u.role === 'Admin' && u.status === 'Active' && (role !== 'Admin' || status !== 'Active')) {
-                    const otherActiveAdmins = state.users.filter(x => x.id !== u.id && x.role === 'Admin' && x.status === 'Active');
-                    if (otherActiveAdmins.length === 0) {
-                        err.textContent = 'Cannot demote or deactivate the last active Admin.';
-                        err.classList.remove('hidden');
-                        return;
-                    }
-                }
-                u.name = name;
-                u.username = username;
-                if (password) u.password = password;
-                u.role = role;
-                u.status = status;
-                if (state.currentUser && state.currentUser.id === u.id) {
-                    state.currentUser.name = u.name;
-                    state.currentUser.username = u.username;
-                    state.currentUser.role = u.role;
-                }
-                showToast(`Updated user ${name}.`);
-            } else {
-                if (!password) {
-                    err.textContent = 'Password is required for a new user.';
-                    err.classList.remove('hidden');
+            if (isLogin) {
+                const user = (state.users || []).find(u => u.username.toLowerCase() === username.toLowerCase());
+                if (!user || user.password !== password) {
+                    state.authError = t('Invalid phone/email or password.', 'ভুল ফোন/ইমেইল অথবা পাসওয়ার্ড।');
+                    render();
                     return;
                 }
-                state.users.unshift({ id: 'u_' + Date.now(), name, username, password, role, status });
-                showToast(`Added user ${name} (${role}).`);
-            }
-
-            saveState();
-            closeUserModal();
-            render();
-        }
-
-        function toggleUserStatus(id) {
-            const u = state.users.find(x => x.id === id);
-            if (!u) return;
-            if (u.status === 'Active' && u.role === 'Admin') {
-                const otherActiveAdmins = state.users.filter(x => x.id !== u.id && x.role === 'Admin' && x.status === 'Active');
-                if (otherActiveAdmins.length === 0) {
-                    showToast('Cannot deactivate the last active Admin.', true);
+                if (user.status !== 'Active') {
+                    state.authError = t('This account is inactive.', 'এই অ্যাকাউন্টটি নিষ্ক্রিয়।');
+                    render();
                     return;
                 }
-            }
-            if (state.currentUser && state.currentUser.id === u.id && u.status === 'Active') {
-                showToast('You cannot deactivate your own active session.', true);
-                return;
-            }
-            u.status = u.status === 'Active' ? 'Inactive' : 'Active';
-            saveState();
-            render();
-            showToast(`${u.name} is now ${u.status}.`, u.status === 'Inactive');
-        }
-
-        function deleteUser(id) {
-            const u = state.users.find(x => x.id === id);
-            if (!u) return;
-            if (state.currentUser && state.currentUser.id === u.id) {
-                showToast('You cannot delete the currently logged-in admin.', true);
-                return;
-            }
-            if (u.role === 'Admin' && u.status === 'Active') {
-                const otherActiveAdmins = state.users.filter(x => x.id !== u.id && x.role === 'Admin' && x.status === 'Active');
-                if (otherActiveAdmins.length === 0) {
-                    showToast('Cannot delete the last active Admin.', true);
-                    return;
-                }
-            }
-            state.users = state.users.filter(x => x.id !== id);
-            saveState();
-            render();
-            showToast(`Deleted user ${u.name}.`, true);
-        }
-
-        function updateApptStatus(id, status) {
-            const appt = state.appointments.find(a => a.id === id);
-            if (appt) {
-                appt.status = status;
+                state.authError = '';
+                state.currentUser = { id: user.id, name: user.name, username: user.username, role: user.role };
                 saveState();
-                render();
-                showToast(`Appointment marked as ${status}.`, status === 'Cancelled');
+                setView(user.role === 'Admin' || user.role === 'Staff' ? 'admin' : 'patient');
+                showToast(`Welcome back, ${user.name}!`);
+            } else {
+                const name = document.getElementById('auth-name').value.trim();
+                if (!name || !username || !password) {
+                    state.authError = t('Please fill in all fields.', 'অনুগ্রহ করে সবগুলো ঘর পূরণ করুন।');
+                    render();
+                    return;
+                }
+                const exists = (state.users || []).find(u => u.username.toLowerCase() === username.toLowerCase());
+                if (exists) {
+                    state.authError = t('An account with this phone or email already exists.', 'এই ফোন বা ইমেইল দিয়ে ইতিমধ্যেই একটি অ্যাকাউন্ট রয়েছে।');
+                    render();
+                    return;
+                }
+                const newUser = { id: 'u_' + Date.now(), name, username, password, role: 'Patient', status: 'Active' };
+                state.users.unshift(newUser);
+                state.authError = '';
+                state.currentUser = { id: newUser.id, name: newUser.name, username: newUser.username, role: newUser.role };
+                saveState();
+                setView('patient');
+                showToast(`Account created! Welcome, ${newUser.name}.`);
             }
         }
 
