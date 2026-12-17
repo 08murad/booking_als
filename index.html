@@ -2677,6 +2677,167 @@
             state.cms.socials[key] = val.trim();
             saveState();
         }
+        function openPatientDemo() {
+            if (state.currentUser && state.currentUser.role === 'Patient') {
+                setView('patient');
+            } else {
+                state.authTab = 'login';
+                state.authError = '';
+                setView('auth');
+            }
+        }
+        function openAdminDemo() {
+            state.adminAuthError = '';
+            if (state.currentUser && (state.currentUser.role === 'Admin' || state.currentUser.role === 'Staff')) {
+                setView('admin');
+            } else {
+                window.location.hash = '#admin';
+                setView('admin-auth');
+            }
+        }
+        function fillAdminDemo(username, password) {
+            const u = document.getElementById('admin-login-username');
+            const p = document.getElementById('admin-login-password');
+            if (u) u.value = username;
+            if (p) p.value = password;
+        }
+        function handleAdminLoginSubmit(e) {
+            e.preventDefault();
+            const username = document.getElementById('admin-login-username').value.trim();
+            const password = document.getElementById('admin-login-password').value;
+            const user = (state.users || []).find(u =>
+                u.username.toLowerCase() === username.toLowerCase() &&
+                (u.role === 'Admin' || u.role === 'Staff')
+            );
+            if (!user || user.password !== password) {
+                state.adminAuthError = t('Invalid admin username or password.', 'ভুল অ্যাডমিন ইউজারনেম অথবা পাসওয়ার্ড।');
+                render();
+                return;
+            }
+            if (user.status !== 'Active') {
+                state.adminAuthError = t('This admin account is inactive.', 'এই অ্যাডমিন অ্যাকাউন্টটি নিষ্ক্রিয়।');
+                render();
+                return;
+            }
+            state.adminAuthError = '';
+            state.currentUser = { id: user.id, name: user.name, username: user.username, role: user.role };
+            state.adminPage = 'dashboard';
+            saveState();
+            setView('admin');
+            showToast(`Signed in as ${user.name} (${user.role}).`);
+        }
+        function adminLogout() {
+            state.currentUser = null;
+            state.adminAuthError = '';
+            if (window.location.hash === '#admin') {
+                history.replaceState(null, '', window.location.pathname + window.location.search);
+            }
+            saveState();
+            setView('public');
+            showToast('Signed out of Admin Panel.');
+        }
+        function updateApptStatus(id, status) {
+            const appt = (state.appointments || []).find(a => a.id === id);
+            if (appt) {
+                appt.status = status;
+                saveState();
+                render();
+                showToast(`Appointment marked as ${status}.`);
+            }
+        }
+        function openUserModal(userId) {
+            const err = document.getElementById('user-modal-error');
+            if (err) err.classList.add('hidden');
+            const idInput = document.getElementById('user-modal-id');
+            const nameInput = document.getElementById('user-modal-name');
+            const userInput = document.getElementById('user-modal-username');
+            const passInput = document.getElementById('user-modal-password');
+            const passHint = document.getElementById('user-modal-pass-hint');
+            const roleSel = document.getElementById('user-modal-role');
+            const statusSel = document.getElementById('user-modal-status');
+            const title = document.getElementById('user-modal-title');
+
+            if (userId) {
+                const u = (state.users || []).find(x => x.id === userId);
+                if (!u) return;
+                title.textContent = 'Edit user';
+                idInput.value = u.id;
+                nameInput.value = u.name;
+                userInput.value = u.username;
+                passInput.value = '';
+                passInput.required = false;
+                passHint.classList.remove('hidden');
+                roleSel.value = u.role;
+                statusSel.value = u.status;
+            } else {
+                title.textContent = 'Add user';
+                idInput.value = '';
+                nameInput.value = '';
+                userInput.value = '';
+                passInput.value = '';
+                passInput.required = true;
+                passHint.classList.add('hidden');
+                roleSel.value = 'Staff';
+                statusSel.value = 'Active';
+            }
+            document.getElementById('admin-user-modal').classList.remove('hidden');
+        }
+        function closeUserModal() {
+            document.getElementById('admin-user-modal').classList.add('hidden');
+        }
+        function handleUserModalSubmit(e) {
+            e.preventDefault();
+            const id = document.getElementById('user-modal-id').value;
+            const name = document.getElementById('user-modal-name').value.trim();
+            const username = document.getElementById('user-modal-username').value.trim();
+            const password = document.getElementById('user-modal-password').value;
+            const role = document.getElementById('user-modal-role').value;
+            const status = document.getElementById('user-modal-status').value;
+            const err = document.getElementById('user-modal-error');
+
+            const dup = (state.users || []).find(u => u.username.toLowerCase() === username.toLowerCase() && u.id !== id);
+            if (dup) {
+                err.textContent = 'A user with this username or email already exists.';
+                err.classList.remove('hidden');
+                return;
+            }
+
+            if (id) {
+                const u = state.users.find(x => x.id === id);
+                if (u) {
+                    u.name = name;
+                    u.username = username;
+                    if (password) u.password = password;
+                    u.role = role;
+                    u.status = status;
+                }
+                showToast('User updated.');
+            } else {
+                state.users.unshift({ id: 'u_' + Date.now(), name, username, password, role, status });
+                showToast('User added.');
+            }
+            saveState();
+            closeUserModal();
+            render();
+        }
+        function toggleUserStatus(userId) {
+            const u = (state.users || []).find(x => x.id === userId);
+            if (!u) return;
+            u.status = u.status === 'Active' ? 'Inactive' : 'Active';
+            saveState();
+            render();
+            showToast(`${u.name} is now ${u.status}.`);
+        }
+        function deleteUser(userId) {
+            if (state.currentUser && state.currentUser.id === userId) {
+                showToast('You cannot delete your own active account.', true);
+                return;
+            }
+            state.users = (state.users || []).filter(x => x.id !== userId);
+            saveState();
+            render();
+            showToast('User deleted.');
+        }
         function handleHashRoute() {
             if (window.location.hash === '#admin') {
                 if (state.currentUser && (state.currentUser.role === 'Admin' || state.currentUser.role === 'Staff')) {
