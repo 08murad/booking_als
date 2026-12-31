@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dr. Md. Alauddin Shikder | Best Pain & Rehabilitation Specialist in Khulna</title>
+    <title>Dr. Md. Alauddin Shikder — Physical Medicine & Rehabilitation Clinic</title>
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
@@ -52,15 +52,24 @@
         .fade-in { animation: fadeIn 0.2s ease-out forwards; }
         @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
         @media print {
+            @page { size: A4 portrait; margin: 10mm; }
             body { background: #fff !important; color: #000 !important; }
             .no-print { display: none !important; }
             #prescription-pad-sheet {
                 box-shadow: none !important;
-                border: 1px solid #cbd5e1 !important;
+                border: none !important;
                 margin: 0 !important;
                 padding: 0 !important;
                 width: 100% !important;
                 max-width: 100% !important;
+            }
+            .rx-print-grid {
+                display: grid !important;
+                grid-template-columns: 32% 68% !important;
+            }
+            .rx-print-left {
+                border-bottom: none !important;
+                border-right: 1px solid #cbd5e1 !important;
             }
             #prescription-pad-sheet input,
             #prescription-pad-sheet textarea,
@@ -71,6 +80,8 @@
                 box-shadow: none !important;
                 resize: none !important;
                 color: #000 !important;
+                appearance: none !important;
+                -webkit-appearance: none !important;
             }
         }
     </style>
@@ -183,7 +194,7 @@
     </div>
 
     <!-- ==================== FLOATING WHATSAPP BUTTON ==================== -->
-    <a href="https://wa.me/8801983667575?text=Hello%20Dr.%20Md.%20Alauddin%20Shikder%20Clinic%2C%20I%20would%20like%20to%20book%20an%20appointment." target="_blank" rel="noopener noreferrer" title="Message on WhatsApp" aria-label="Message on WhatsApp" class="fixed bottom-24 right-6 z-[90] group flex items-center justify-center w-14 h-14 rounded-full bg-[#25D366] hover:bg-[#1ebe57] text-white shadow-lg shadow-emerald-900/25 hover:shadow-2xl hover:shadow-emerald-500/40 hover:scale-110 active:scale-95 transition-all duration-300">
+    <a href="https://wa.me/8801983667575?text=Hello%20Dr.%20Md.%20Alauddin%20Shikder%20Clinic%2C%20I%20would%20like%20to%20book%20an%20appointment." target="_blank" rel="noopener noreferrer" title="Message on WhatsApp" aria-label="Message on WhatsApp" class="no-print fixed bottom-24 right-6 z-[90] group flex items-center justify-center w-14 h-14 rounded-full bg-[#25D366] hover:bg-[#1ebe57] text-white shadow-lg shadow-emerald-900/25 hover:shadow-2xl hover:shadow-emerald-500/40 hover:scale-110 active:scale-95 transition-all duration-300">
         <span class="absolute inset-0 rounded-full bg-[#25D366] opacity-40 animate-ping -z-10"></span>
         <svg class="w-7 h-7 transition-transform duration-300 group-hover:rotate-12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
             <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.82 14.12c-.25.69-1.44 1.32-1.99 1.4-.5.07-1.15.1-1.85-.12-.43-.14-.98-.32-1.69-.63-2.97-1.28-4.91-4.27-5.06-4.47-.15-.2-1.21-1.61-1.21-3.07 0-1.46.77-2.18 1.04-2.48.27-.3.59-.37.79-.37.2 0 .4 0 .57.01.18.01.43-.07.67.51.25.59.84 2.05.91 2.2.07.15.12.32.02.52-.1.2-.15.32-.3.49-.15.17-.31.38-.44.51-.15.15-.3.31-.13.61.17.3.77 1.27 1.66 2.06 1.14 1.02 2.1 1.33 2.4 1.48.3.15.47.12.64-.07.17-.2.74-.86.94-1.16.2-.3.4-.25.67-.15.27.1 1.73.82 2.03.97.3.15.49.22.57.35.07.12.07.72-.18 1.41z"/>
@@ -430,6 +441,18 @@
                 cmsSelectedChamberId: 'c1',
                 showAllSpecialist: false,
                 activeSpecialistModalId: '',
+                medicineList: [
+                    'Tab. Naproxen 500mg',
+                    'Tab. Paracetamol 500mg',
+                    'Cap. Esomeprazole 20mg',
+                    'Tab. Etoricoxib 90mg',
+                    'Tab. Pregabalin 75mg',
+                    'Tab. Baclofen 10mg',
+                    'Tab. Calcium + Vitamin D3',
+                    'Tab. Mecobalamin 500mcg',
+                    'Tab. Aceclofenac 100mg',
+                    'Tab. Pantoprazole 20mg'
+                ],
                 prescriptions: [],
                 rxDraft: {
                     chamberId: 'c2',
@@ -441,7 +464,7 @@
                     oe: '',
                     ixAdvice: '',
                     medicines: [
-                        { name: '', dose: '1 + 0 + 1', duration: '7 days', note: 'After meal' }
+                        { name: '', dose: '1 + 0 + 1', duration: '7 দিন', note: 'খাবারের পর' }
                     ],
                     followUpValue: '15',
                     followUpUnit: 'দিন'
@@ -1166,6 +1189,10 @@
             const ch = getChamberById(state.rxDraft.chamberId) || state.cms.chambers[0];
             const rxList = state.prescriptions || [];
             const appts = state.appointments || [];
+            const medList = state.medicineList || [];
+            const doseOptions = ['1 + 0 + 1', '1 + 1 + 1', '1 + 0 + 0', '0 + 0 + 1', '0 + 1 + 0', '1 + 1 + 0', '0 + 1 + 1', '½ + 0 + ½', 'প্রয়োজনে'];
+            const durationOptions = ['3 দিন', '5 দিন', '7 দিন', '10 দিন', '14 দিন', '15 দিন', '21 দিন', '1 মাস', '2 মাস', '3 মাস', 'চলবে'];
+            const noteOptions = ['খাবারের পর', 'খাবারের আগে', 'খাওয়ার ৩০ মিনিট আগে', 'রাতে শোয়ার আগে', 'সকালে খালি পেটে', 'After meal', 'Before meal', 'As needed'];
 
             return `
                 <div class="min-h-screen flex flex-col lg:flex-row bg-slate-100 dark:bg-slate-950">
@@ -1179,6 +1206,7 @@
                         </div>
                         <div class="p-3 space-y-1 flex-1 overflow-y-auto">
                             <button onclick="state.doctorPage='write-rx'; render();" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-medium transition-colors ${p === 'write-rx' ? 'bg-teal-700 text-white shadow-sm' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'}"><i data-lucide="file-plus-2" class="w-4 h-4"></i><span>${t('Write Prescription', 'প্রেসক্রিপশন লিখুন')}</span></button>
+                            <button onclick="state.doctorPage='medicines'; render();" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-medium transition-colors ${p === 'medicines' ? 'bg-teal-700 text-white shadow-sm' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'}"><i data-lucide="pill" class="w-4 h-4"></i><span>${t('Medicine List', 'ওষুধের তালিকা')} (${medList.length})</span></button>
                             <button onclick="state.doctorPage='history'; render();" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-medium transition-colors ${p === 'history' ? 'bg-teal-700 text-white shadow-sm' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'}"><i data-lucide="history" class="w-4 h-4"></i><span>${t('Saved Prescriptions', 'সংরক্ষিত প্রেসক্রিপশন')} (${rxList.length})</span></button>
                             ${appts.length > 0 ? `
                                 <div class="pt-4 pb-1 px-3 text-[10px] font-bold uppercase tracking-wider text-slate-400">${t('Quick Load Patient', 'রোগী লোড করুন')}</div>
@@ -1205,7 +1233,26 @@
                     </aside>
 
                     <main class="flex-1 p-4 sm:p-8 overflow-y-auto">
-                        ${p === 'history' ? `
+                        ${p === 'medicines' ? `
+                            <div class="max-w-3xl mx-auto space-y-5 fade-in">
+                                <div>
+                                    <h1 class="text-2xl font-extrabold text-slate-900 dark:text-white">${t('Medicine List', 'ওষুধের তালিকা')}</h1>
+                                    <p class="text-xs text-slate-500 mt-1">${t('Add medicines here so you can quickly select them while writing prescriptions.', 'এখানে ওষুধ যোগ করুন যাতে প্রেসক্রিপশন লেখার সময় সহজেই নির্বাচন করতে পারেন।')}</p>
+                                </div>
+                                <form onsubmit="handleAddMedicineToList(event)" class="flex gap-2 bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800">
+                                    <input type="text" id="new-medicine-name" required placeholder="e.g., Tab. Naproxen 500mg" class="flex-1 px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:ring-2 focus:ring-teal-600 focus:outline-none">
+                                    <button type="submit" class="px-5 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-sm font-semibold">+ ${t('Add', 'যোগ করুন')}</button>
+                                </form>
+                                <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 divide-y divide-slate-100 dark:divide-slate-800">
+                                    ${medList.length > 0 ? medList.map((med, idx) => `
+                                        <div class="px-5 py-3 flex items-center justify-between gap-3">
+                                            <span class="text-sm font-semibold text-slate-800 dark:text-slate-100">${med}</span>
+                                            <button onclick="deleteMedicineFromList(${idx})" class="text-xs font-semibold text-rose-600 hover:underline">${t('Remove', 'মুছুন')}</button>
+                                        </div>
+                                    `).join('') : `<div class="p-8 text-center text-sm text-slate-400">${t('No medicines added yet.', 'এখনও কোনো ওষুধ যোগ করা হয়নি।')}</div>`}
+                                </div>
+                            </div>
+                        ` : p === 'history' ? `
                             <div class="max-w-4xl mx-auto space-y-4 fade-in">
                                 <div class="flex items-center justify-between">
                                     <h1 class="text-2xl font-extrabold text-slate-900 dark:text-white">${t('Saved Prescriptions', 'সংরক্ষিত প্রেসক্রিপশন')}</h1>
@@ -1225,6 +1272,9 @@
                             </div>
                         ` : `
                             <div class="max-w-4xl mx-auto space-y-4 fade-in">
+                                <datalist id="doctor-medicine-datalist">
+                                    ${medList.map(m => `<option value="${m.replace(/"/g, '&quot;')}">`).join('')}
+                                </datalist>
                                 <div class="no-print flex flex-wrap items-center justify-between gap-3">
                                     <div class="flex items-center gap-2">
                                         <select onchange="state.rxDraft.chamberId=this.value; render();" class="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-semibold">
@@ -1238,78 +1288,119 @@
                                     </div>
                                 </div>
 
-                                <div id="prescription-pad-sheet" class="bg-white text-slate-900 rounded-2xl shadow-lg border border-slate-200 overflow-hidden">
-                                    <div class="p-6 border-b-2 border-teal-700 bg-teal-50/40 flex flex-col sm:flex-row sm:items-start justify-between gap-4">
-                                        <div>
-                                            <h2 class="text-xl font-extrabold text-teal-900">${t(docUser.name || 'Dr. Md. Alauddin Shikder', docUser.nameBn || 'ডাঃ মোঃ আলাউদ্দিন শিকদার')}</h2>
-                                            <p class="text-xs font-medium text-slate-700 mt-1 max-w-md">${t(docUser.titleEn || 'MBBS, BCS, MD · Assistant Professor, Dept. of Physical Medicine & Rehabilitation, Khulna Medical College Hospital', docUser.titleBn || 'এমবিবিএস, বিসিএস, এমডি · সহকারী অধ্যাপক, ফিজিক্যাল মেডিসিন ও রিহ্যাবিলিটেশন বিভাগ, খুলনা মেডিকেল কলেজ হাসপাতাল')}</p>
-                                            <p class="text-[11px] font-bold text-teal-700 mt-1">${t(docUser.bmdcEn || 'BMDC Reg. No.-A-55821', docUser.bmdcBn || 'বিএমডিসি রেজিঃ নং-এ-৫৫৮২১')}</p>
+                                <div id="prescription-pad-sheet" class="bg-white text-slate-900 rounded-xl shadow-lg border border-slate-200 overflow-hidden">
+                                    <!-- Top Banner -->
+                                    <div class="bg-[#0b5563] text-white px-5 py-1.5 text-sm font-bold tracking-wide">
+                                        ${ch ? ch.nameEn : 'Top Choice Diagnostic & Consultation Centre'}
+                                    </div>
+
+                                    <!-- 3-Column Header -->
+                                    <div class="px-5 py-4 border-b border-slate-300 grid grid-cols-3 gap-4 items-start text-[11px] leading-snug">
+                                        <div class="border-r border-slate-200 pr-3">
+                                            <h2 class="text-base font-extrabold text-[#0b5563] leading-tight">${docUser.name || 'Dr. Md. Alauddin Shikder'}</h2>
+                                            <p class="font-semibold text-slate-800 mt-0.5">MBBS, BCS, MD</p>
+                                            <p class="text-slate-700">Assistant Professor<br>Dept. of Physical Medicine & Rehabilitation<br>Khulna Medical College Hospital, Khulna</p>
+                                            <p class="text-[#0b5563] font-semibold mt-0.5">BMDC Reg. No.-A-55821</p>
+                                            <div class="mt-2 pt-1.5 border-t border-slate-100">
+                                                <div class="text-sm font-bold text-[#0b5563]">${docUser.nameBn || 'ডাঃ মোঃ আলাউদ্দিন শিকদার'}</div>
+                                                <p class="text-slate-700 font-medium">এমবিবিএস, বিসিএস, এমডি<br>সহকারী অধ্যাপক<br>ফিজিক্যাল মেডিসিন ও রিহ্যাবিলিটেশন বিভাগ<br>খুলনা মেডিকেল কলেজ হাসপাতাল, খুলনা</p>
+                                                <p class="text-[#0b5563] font-semibold">বিএমডিসি রেজিঃ নং-এ-৫৫৮২১</p>
+                                            </div>
                                         </div>
-                                        <div class="text-xs text-slate-600 sm:text-right">
-                                            <div class="font-bold text-slate-900">${ch ? t(ch.nameEn, ch.nameBn) : ''}</div>
-                                            <div>${ch ? t(ch.addressEn, ch.addressBn) : ''}</div>
-                                            <div class="font-semibold text-teal-700 mt-0.5">${ch ? ch.hoursLabel : ''}</div>
-                                            <div class="font-semibold">${t('Serial:', 'সিরিয়াল:')} ${ch ? ch.phone : '01983-667575'}</div>
+                                        <div class="text-center self-center border-r border-slate-200 px-2">
+                                            <p class="font-bold text-[#0b5563] text-xs leading-relaxed">বাত, ব্যথা, প্যারালাইসিস, মেরুদণ্ড,<br>কোমর, ঘাড় ও হাঁটু ব্যথা এবং<br>রিহ্যাবিলিটেশন বিশেষজ্ঞ</p>
+                                            <p class="font-semibold text-slate-700 mt-2">Spine, Pain, Paralysis, Stroke<br>Rehabilitation & Rheumatology<br>Specialist</p>
+                                        </div>
+                                        <div class="text-right pl-2">
+                                            <div class="text-sm font-bold text-[#0b5563] leading-tight">${ch ? ch.nameBn : 'টপ চয়েস ডায়াগনস্টিক অ্যান্ড কনসালটেশন সেন্টার'}</div>
+                                            <div class="font-semibold text-[#0b5563] mt-0.5">${ch ? ch.nameEn : 'Top Choice Diagnostic & Consultation Centre'}</div>
+                                            <p class="text-slate-700 mt-1">${ch ? ch.addressBn : '৩৭, শামসুর রহমান রোড, খুলনা-৯১০০'}<br>${ch ? ch.addressEn : '37, Shamsur Rahman Road, Khulna-9100'}</p>
+                                            <p class="text-slate-800 font-semibold mt-1.5">রোগী দেখার সময়:<br>${ch ? ch.hoursLabel : 'দুপুর ২:০০ টা থেকে বিকাল ৪:০০ টা'}<br>শনি থেকে বৃহস্পতিবার</p>
+                                            <p class="text-[#0b5563] font-bold mt-1.5">সিরিয়াল ও যোগাযোগের জন্য:<br><span class="text-sm text-rose-700 font-extrabold">${ch ? ch.phone : '01983-667575'}</span></p>
                                         </div>
                                     </div>
 
-                                    <div class="px-6 py-3 border-b border-slate-200 grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs bg-slate-50/60">
-                                        <div><span class="font-bold text-slate-500">Name:</span> <input type="text" value="${(state.rxDraft.patientName || '').replace(/"/g, '&quot;')}" oninput="state.rxDraft.patientName=this.value" placeholder="Patient name" class="w-full mt-0.5 px-2 py-1 rounded border border-slate-300 bg-white font-semibold"></div>
-                                        <div><span class="font-bold text-slate-500">Age:</span> <input type="text" value="${(state.rxDraft.age || '').replace(/"/g, '&quot;')}" oninput="state.rxDraft.age=this.value" placeholder="e.g., 45 yrs" class="w-full mt-0.5 px-2 py-1 rounded border border-slate-300 bg-white"></div>
-                                        <div><span class="font-bold text-slate-500">Weight:</span> <input type="text" value="${(state.rxDraft.weight || '').replace(/"/g, '&quot;')}" oninput="state.rxDraft.weight=this.value" placeholder="e.g., 68 kg" class="w-full mt-0.5 px-2 py-1 rounded border border-slate-300 bg-white"></div>
-                                        <div><span class="font-bold text-slate-500">Date:</span> <input type="text" value="${(state.rxDraft.date || '').replace(/"/g, '&quot;')}" oninput="state.rxDraft.date=this.value" class="w-full mt-0.5 px-2 py-1 rounded border border-slate-300 bg-white"></div>
+                                    <!-- Patient Info Bar -->
+                                    <div class="px-5 py-2.5 border-b border-slate-300 bg-slate-50/70 grid grid-cols-12 gap-2 text-xs items-center">
+                                        <div class="col-span-5 flex items-center gap-1.5"><span class="font-bold text-[#0b5563] shrink-0">Name:</span><input type="text" value="${(state.rxDraft.patientName || '').replace(/"/g, '&quot;')}" oninput="state.rxDraft.patientName=this.value" class="w-full border-b border-slate-400 bg-transparent px-1 py-0.5 font-semibold focus:outline-none"></div>
+                                        <div class="col-span-2 flex items-center gap-1"><span class="font-bold text-[#0b5563] shrink-0">Age:</span><input type="text" value="${(state.rxDraft.age || '').replace(/"/g, '&quot;')}" oninput="state.rxDraft.age=this.value" class="w-full border-b border-slate-400 bg-transparent px-1 py-0.5 focus:outline-none"></div>
+                                        <div class="col-span-2 flex items-center gap-1"><span class="font-bold text-[#0b5563] shrink-0">Wt:</span><input type="text" value="${(state.rxDraft.weight || '').replace(/"/g, '&quot;')}" oninput="state.rxDraft.weight=this.value" class="w-full border-b border-slate-400 bg-transparent px-1 py-0.5 focus:outline-none"></div>
+                                        <div class="col-span-3 flex items-center gap-1"><span class="font-bold text-[#0b5563] shrink-0">Date:</span><input type="text" value="${(state.rxDraft.date || '').replace(/"/g, '&quot;')}" oninput="state.rxDraft.date=this.value" class="w-full border-b border-slate-400 bg-transparent px-1 py-0.5 focus:outline-none"></div>
                                     </div>
 
-                                    <div class="grid md:grid-cols-12 min-h-[420px]">
-                                        <div class="md:col-span-4 p-5 border-b md:border-b-0 md:border-r border-slate-200 space-y-4 text-xs">
+                                    <!-- 2-Column Body: C/C, O/E, Ix/Advice LEFT | Rx RIGHT -->
+                                    <div class="rx-print-grid grid grid-cols-1 md:grid-cols-12 min-h-[480px]">
+                                        <div class="rx-print-left md:col-span-4 p-4 border-b md:border-b-0 md:border-r border-slate-300 space-y-5 text-xs">
                                             <div>
-                                                <label class="block font-bold text-teal-800 uppercase tracking-wider mb-1">C/C (Chief Complaints)</label>
-                                                <textarea rows="4" oninput="state.rxDraft.cc=this.value" placeholder="Low back pain..." class="w-full p-2 rounded border border-slate-200 bg-slate-50/50 focus:outline-none focus:ring-1 focus:ring-teal-600">${state.rxDraft.cc || ''}</textarea>
+                                                <label class="block font-bold text-[#0b5563] mb-1">C/C:</label>
+                                                <textarea rows="5" oninput="state.rxDraft.cc=this.value" placeholder="Chief complaints..." class="w-full p-1.5 rounded border border-slate-200 bg-slate-50/40 focus:outline-none focus:ring-1 focus:ring-teal-600">${state.rxDraft.cc || ''}</textarea>
                                             </div>
                                             <div>
-                                                <label class="block font-bold text-teal-800 uppercase tracking-wider mb-1">O/E (On Examination)</label>
-                                                <textarea rows="4" oninput="state.rxDraft.oe=this.value" placeholder="BP, Pulse, Temp..." class="w-full p-2 rounded border border-slate-200 bg-slate-50/50 focus:outline-none focus:ring-1 focus:ring-teal-600">${state.rxDraft.oe || ''}</textarea>
+                                                <label class="block font-bold text-[#0b5563] mb-1">O/E:</label>
+                                                <textarea rows="5" oninput="state.rxDraft.oe=this.value" placeholder="On examination..." class="w-full p-1.5 rounded border border-slate-200 bg-slate-50/40 focus:outline-none focus:ring-1 focus:ring-teal-600">${state.rxDraft.oe || ''}</textarea>
                                             </div>
                                             <div>
-                                                <label class="block font-bold text-teal-800 uppercase tracking-wider mb-1">Ix / Advice</label>
-                                                <textarea rows="4" oninput="state.rxDraft.ixAdvice=this.value" placeholder="X-ray L/S Spine..." class="w-full p-2 rounded border border-slate-200 bg-slate-50/50 focus:outline-none focus:ring-1 focus:ring-teal-600">${state.rxDraft.ixAdvice || ''}</textarea>
+                                                <label class="block font-bold text-[#0b5563] mb-1">Ix / Advice:</label>
+                                                <textarea rows="5" oninput="state.rxDraft.ixAdvice=this.value" placeholder="Investigations / Advice..." class="w-full p-1.5 rounded border border-slate-200 bg-slate-50/40 focus:outline-none focus:ring-1 focus:ring-teal-600">${state.rxDraft.ixAdvice || ''}</textarea>
                                             </div>
                                         </div>
 
-                                        <div class="md:col-span-8 p-5 flex flex-col justify-between">
+                                        <div class="md:col-span-8 p-4 flex flex-col justify-between">
                                             <div>
                                                 <div class="flex items-center justify-between mb-3">
-                                                    <div class="text-2xl font-serif font-extrabold text-teal-800">Rx</div>
+                                                    <div class="text-3xl font-serif italic font-extrabold text-[#0b5563]">Rx</div>
                                                     <button type="button" onclick="addRxMedicineRow()" class="no-print px-3 py-1 rounded-lg bg-teal-50 text-teal-700 border border-teal-200 text-xs font-semibold hover:bg-teal-100">+ Add medicine</button>
                                                 </div>
                                                 <div class="space-y-3">
                                                     ${(state.rxDraft.medicines || []).map((m, idx) => `
-                                                        <div class="grid grid-cols-12 gap-2 items-center text-xs p-2 rounded-lg border border-slate-100 bg-slate-50/40">
-                                                            <input type="text" value="${(m.name || '').replace(/"/g, '&quot;')}" oninput="updateRxMedicine(${idx},'name',this.value)" placeholder="Tab. Naproxen 500mg" class="col-span-12 sm:col-span-5 px-2 py-1.5 rounded border border-slate-200 bg-white font-semibold">
-                                                            <input type="text" value="${(m.dose || '').replace(/"/g, '&quot;')}" oninput="updateRxMedicine(${idx},'dose',this.value)" placeholder="1 + 0 + 1" class="col-span-4 sm:col-span-2 px-2 py-1.5 rounded border border-slate-200 bg-white text-center">
-                                                            <input type="text" value="${(m.duration || '').replace(/"/g, '&quot;')}" oninput="updateRxMedicine(${idx},'duration',this.value)" placeholder="7 days" class="col-span-4 sm:col-span-2 px-2 py-1.5 rounded border border-slate-200 bg-white text-center">
-                                                            <input type="text" value="${(m.note || '').replace(/"/g, '&quot;')}" oninput="updateRxMedicine(${idx},'note',this.value)" placeholder="After meal" class="col-span-3 sm:col-span-2 px-2 py-1.5 rounded border border-slate-200 bg-white">
+                                                        <div class="grid grid-cols-12 gap-1.5 items-center text-xs pb-2 border-b border-slate-100">
+                                                            <input list="doctor-medicine-datalist" type="text" value="${(m.name || '').replace(/"/g, '&quot;')}" oninput="updateRxMedicine(${idx},'name',this.value)" placeholder="Select or type medicine..." class="col-span-12 sm:col-span-5 px-2 py-1.5 rounded border border-slate-200 bg-white font-semibold">
+                                                            <select onchange="updateRxMedicine(${idx},'dose',this.value)" class="col-span-4 sm:col-span-2 px-1 py-1.5 rounded border border-slate-200 bg-white text-center overflow-y-auto">
+                                                                ${doseOptions.map(opt => `<option value="${opt}" ${m.dose === opt ? 'selected' : ''}>${opt}</option>`).join('')}
+                                                            </select>
+                                                            <select onchange="updateRxMedicine(${idx},'duration',this.value)" class="col-span-4 sm:col-span-2 px-1 py-1.5 rounded border border-slate-200 bg-white text-center overflow-y-auto">
+                                                                ${durationOptions.map(opt => `<option value="${opt}" ${m.duration === opt ? 'selected' : ''}>${opt}</option>`).join('')}
+                                                            </select>
+                                                            <select onchange="updateRxMedicine(${idx},'note',this.value)" class="col-span-3 sm:col-span-2 px-1 py-1.5 rounded border border-slate-200 bg-white overflow-y-auto">
+                                                                ${noteOptions.map(opt => `<option value="${opt}" ${m.note === opt ? 'selected' : ''}>${opt}</option>`).join('')}
+                                                            </select>
                                                             <button type="button" onclick="removeRxMedicineRow(${idx})" class="no-print col-span-1 text-slate-400 hover:text-rose-600 text-center font-bold">×</button>
                                                         </div>
                                                     `).join('')}
                                                 </div>
                                             </div>
+                                        </div>
+                                    </div>
 
-                                            <div class="mt-8 pt-4 border-t border-slate-200 flex flex-wrap items-center justify-between gap-4 text-xs">
-                                                <div class="flex items-center gap-2">
-                                                    <span class="font-bold text-slate-600">${t('Follow-up after:', 'পুনরায় সাক্ষাৎ:')}</span>
-                                                    <input type="text" value="${state.rxDraft.followUpValue || '15'}" oninput="state.rxDraft.followUpValue=this.value" class="w-12 px-2 py-1 rounded border border-slate-200 text-center font-semibold">
-                                                    <select onchange="state.rxDraft.followUpUnit=this.value" class="px-2 py-1 rounded border border-slate-200 font-semibold">
+                                    <!-- Footer matching attached pad -->
+                                    <div class="border-t-2 border-[#0b5563] px-5 pt-2 pb-3 text-[11px] bg-white">
+                                        <div class="text-center font-bold text-[#0b5563] mb-1">অনলাইনে সিরিয়াল নিতে স্ক্যান করুন</div>
+                                        <div class="grid grid-cols-3 items-center gap-3">
+                                            <div class="text-slate-700 leading-relaxed">
+                                                <div class="font-semibold">* পরবর্তী সাক্ষাতের জন্য:</div>
+                                                <div class="flex items-center gap-1 mt-0.5">
+                                                    <input type="text" value="${state.rxDraft.followUpValue || '15'}" oninput="state.rxDraft.followUpValue=this.value" class="w-10 border-b border-dotted border-slate-500 text-center font-bold bg-transparent">
+                                                    <select onchange="state.rxDraft.followUpUnit=this.value" class="bg-transparent font-semibold focus:outline-none">
                                                         <option value="দিন" ${state.rxDraft.followUpUnit === 'দিন' ? 'selected' : ''}>দিন</option>
                                                         <option value="সপ্তাহ" ${state.rxDraft.followUpUnit === 'সপ্তাহ' ? 'selected' : ''}>সপ্তাহ</option>
                                                         <option value="মাস" ${state.rxDraft.followUpUnit === 'মাস' ? 'selected' : ''}>মাস</option>
                                                     </select>
-                                                </div>
-                                                <div class="text-right">
-                                                    <div class="border-t border-slate-400 pt-1 px-4 font-bold text-slate-700">${t("Doctor's Signature", 'ডাক্তারের স্বাক্ষর')}</div>
+                                                    <span>পর আসবেন</span>
                                                 </div>
                                             </div>
+                                            <div class="flex flex-col items-center justify-center">
+                                                <img src="https://api.qrserver.com/v1/create-qr-code/?size=70x70&data=https%3A%2F%2Fwww.dralaaddinshikder.com" alt="QR Code" class="w-14 h-14 border border-slate-200 p-0.5 bg-white">
+                                                <span class="text-[10px] text-slate-600 mt-0.5">www.dralaaddinshikder.com</span>
+                                            </div>
+                                            <div class="text-right text-slate-700 font-medium leading-relaxed">
+                                                প্রেসক্রিপশন ছাড়া ঔষধ সেবন করবেন না।<br>নিয়ম মেনে ঔষধ সেবন করুন।
+                                            </div>
                                         </div>
+                                    </div>
+                                    <div class="bg-[#0b5563] text-white px-5 py-1.5 text-xs font-bold flex items-center justify-center gap-2">
+                                        <span>${ch ? ch.nameBn : 'টপ চয়েস ডায়াগনস্টিক অ্যান্ড কনসালটেশন সেন্টার'}</span>
+                                        <span>•</span>
+                                        <span>সিরিয়াল: ${ch ? ch.phone : '01983-667575'}</span>
                                     </div>
                                 </div>
                             </div>
@@ -1812,6 +1903,27 @@
         }
         function updateRxMedicine(idx, field, val) {
             if (state.rxDraft.medicines[idx]) state.rxDraft.medicines[idx][field] = val;
+        }
+        function handleAddMedicineToList(e) {
+            e.preventDefault();
+            const input = document.getElementById('new-medicine-name');
+            const name = (input?.value || '').trim();
+            if (!name) return;
+            if (!Array.isArray(state.medicineList)) state.medicineList = [];
+            if (!state.medicineList.includes(name)) {
+                state.medicineList.unshift(name);
+                saveState();
+                showToast('Medicine added to list.');
+            }
+            if (input) input.value = '';
+            render();
+        }
+        function deleteMedicineFromList(idx) {
+            if (!Array.isArray(state.medicineList)) return;
+            state.medicineList.splice(idx, 1);
+            saveState();
+            render();
+            showToast('Medicine removed.');
         }
         function resetRxDraft() {
             state.rxDraft = {
